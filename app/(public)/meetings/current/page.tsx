@@ -3,6 +3,7 @@ import { connection } from 'next/server';
 import { getUpcomingSundayDateString } from '@/lib/dates';
 import { getAllMeetings } from '@/lib/meetings-db';
 
+
 export default async function CurrentMeetingRedirectPage() {
   await connection();
   const targetSundayDate = getUpcomingSundayDateString();
@@ -41,3 +42,6 @@ export default async function CurrentMeetingRedirectPage() {
 
   notFound();
 }
+
+
+

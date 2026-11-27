@@ -1,6 +1,6 @@
 import { sql } from "@vercel/postgres";
 import { connection } from "next/server";
-import { MeetingType, SacramentMeeting } from "./types";
+import { MeetingType, SacramentMeeting, User } from "./types";
 
 // Type for incoming validated meeting data (everything except id)
 export type MeetingInput = Omit<SacramentMeeting, "id">;
@@ -45,7 +45,8 @@ export async function createMeetingInDb(data: MeetingInput): Promise<void> {
   await connection();
   await sql`
     INSERT INTO meetings (
-      date,
+    "userId",  
+    date,
       "meetingType",
       presiding,
       conducting,
@@ -59,6 +60,7 @@ export async function createMeetingInDb(data: MeetingInput): Promise<void> {
       "closingHymn",
       "closingPrayer"
     ) VALUES (
+      ${data.userId},
       ${data.date},
       ${data.meetingType},
       ${data.presiding},
@@ -105,4 +107,20 @@ export async function deleteMeetingFromDb(id: number): Promise<void> {
   await sql`
     DELETE FROM meetings WHERE id = ${id}
   `;
+}
+
+/*** Get User by username */
+export async function getUserByUsername(username: string): Promise<User | undefined>{
+  try{
+    const data = await sql<User>`
+    SELECT id, name, username, "passwordHash", "wardName", "createdAt"
+    FROM users
+    WHERE username = ${username}
+    `;
+    return data.rows[0];
+  }catch(error){
+    console.error('Failed to fetch user:', error);
+    throw new Error('Failed to fetch user.');
+  }
+  
 }

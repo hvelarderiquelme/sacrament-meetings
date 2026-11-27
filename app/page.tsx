@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { getFormattedDate } from '@/lib/dates';
+import LoginForm from '@/components/LoginForm';
 
 export default async function Home() {
   const today = await getFormattedDate();
@@ -55,11 +56,11 @@ export default async function Home() {
               href="/meetings/current/" 
               className="flex-1 inline-flex items-center justify-center bg-slate-950 text-white font-sans font-medium text-sm rounded-xl px-6 py-3.5 hover:bg-slate-800 active:scale-[0.99] transition-all shadow-sm shadow-slate-900/10"
             >
-              Enter Application →
+              View meeting details →
             </Link>
           </div>
         </nav>
-
+        < LoginForm />
       </div>
     </div>
   );

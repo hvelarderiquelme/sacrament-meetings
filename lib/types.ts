@@ -20,6 +20,7 @@ export interface BusinessItem {
 
 export interface SacramentMeeting {
   id: number;
+  userId: number; //Links to users.id
   date: string; // Note: @vercel/postgres returns DATE columns as JS Date objects or ISO strings depending on config
   meetingType: MeetingType;
   presiding: string;
@@ -33,4 +34,14 @@ export interface SacramentMeeting {
   speakers: Speaker[];
   closingHymn: Hymn;
   closingPrayer: string;
+}
+
+//users interface
+export interface User{
+  id: number;
+  username: string;
+  passwordHash: string;
+  name: string | null;
+  wardName: string | null;
+  createdAt: Date
 }

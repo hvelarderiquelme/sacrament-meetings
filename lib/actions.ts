@@ -3,12 +3,14 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { signIn, signOut, auth } from "@/auth";
 import {
   createMeetingInDb,
   updateMeetingInDb,
   deleteMeetingFromDb,
 } from "./meetings-db";
 import { Speaker, BusinessItem } from "./types";
+import { AuthError } from "next-auth";
 
 export type State = {
   errors?: {
@@ -134,8 +136,18 @@ export async function createMeeting(
   prevState: State,
   formData: FormData
 ): Promise<State> {
+  const session = await auth();
   const rawData = parseRawMeetingFormData(formData);
   const validatedFields = MeetingFormSchema.safeParse(rawData);
+  
+
+  if(!session?.user?.id){
+    return{
+      message: "Unauthorized: You must be logged in to create a meeting",
+    }
+  }
+
+  const userId = Number(session.user.id);
 
   if (!validatedFields.success) {
     return {
@@ -148,6 +160,7 @@ export async function createMeeting(
 
   try {
     await createMeetingInDb({
+      userId: userId,
       date: d.date,
       meetingType: d.meetingType,
       presiding: d.presiding,
@@ -194,8 +207,18 @@ export async function updateMeeting(
   prevState: State,
   formData: FormData
 ): Promise<State> {
+
+  const session = await auth();
+
+  if(!session?.user?.id){
+    return{
+      message: "Unauthorized: You must be logged in to update a meeting",
+    }
+  }
+
   const rawData = parseRawMeetingFormData(formData);
   const validatedFields = MeetingFormSchema.safeParse(rawData);
+  const userId = Number(session.user.id);
 
   if (!validatedFields.success) {
     return {
@@ -208,6 +231,7 @@ export async function updateMeeting(
 
   try {
     await updateMeetingInDb(id, {
+      userId: userId,
       date: d.date,
       meetingType: d.meetingType,
       presiding: d.presiding,
@@ -251,6 +275,10 @@ export async function updateMeeting(
 }
 
 export async function deleteMeeting(id: number) {
+  const session = await auth();
+  if (!session?.user) {
+    throw new Error("Unauthorized: You must be logged in to delete a meeting.");
+  }
   try {
     await deleteMeetingFromDb(id);
   } catch (error) {
@@ -260,4 +288,30 @@ export async function deleteMeeting(id: number) {
 
   revalidatePath("/meetings");
   redirect("/meetings");
+}
+
+//Authentication
+export async function authenticate(
+  prevState: string | undefined,
+  formData: FormData,
+){
+  try{
+    await signIn('credentials', formData);
+  }catch (error){
+    if (error instanceof AuthError) {
+      switch (error.type){
+        case 'CredentialsSignin':
+          return 'Invalid username or password.';
+        default:
+          return 'Something went wrong.';  
+      }
+    }
+    throw error; //Re-throw so Next.js handles redirects correctly
+  }
+}
+
+//Log Out function
+export async function logout() {
+  await signOut({redirectTo: '/'});
+  
 }
