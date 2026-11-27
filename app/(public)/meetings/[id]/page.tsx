@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import MeetingDetail from '@/components/meeting-detail';
@@ -14,6 +15,50 @@ export const instant = false;
 
 interface PageProps {
   params: Promise<{ id: string }> | { id: string };
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const resolvedParams = await params;
+  const rawId = resolvedParams.id;
+
+  try {
+    const response = await fetch(`${baseUrl}/api/meetings/${rawId}`, {
+      cache: 'no-store',
+    });
+
+    if (!response.ok) {
+      return {
+        title: 'Meeting Not Found',
+      };
+    }
+
+    const data = await response.json();
+    const meeting: SacramentMeeting = data.meeting ?? data;
+
+    const formattedDate = new Date(meeting.date).toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+
+    const title = `${formattedDate} Program`;
+    const description = `Sacrament meeting agenda for ${formattedDate}, presided by ${meeting.presiding} and conducted by ${meeting.conducting}.`;
+
+    return {
+      title, // Uses your root layout template: "November 29, 2026 Program | Sacrament Meeting Planner"
+      description,
+      openGraph: {
+        title,
+        description,
+        images: ['/hero-church.jpg'],
+      },
+    };
+  } catch {
+    return {
+      title: 'Sacrament Meeting Program',
+    };
+  }
 }
 
 export default async function MeetingDetailPage({ params }: PageProps) {
@@ -55,16 +100,19 @@ export default async function MeetingDetailPage({ params }: PageProps) {
   return (
     <div className="space-y-6 max-w-2xl mx-auto font-sans pb-12">
       <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-        <Suspense fallback={
-          <Link
-          href="/"
-          className="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1"
-          >
-          ← Back to Home
-          </Link>
-        }>
+        <Suspense
+          fallback={
+            <Link
+              href="/"
+              className="text-xs font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1"
+            >
+              ← Back to Home
+            </Link>
+          }
+        >
           <BackNavLink />
-        </Suspense> 
+        </Suspense>
+
         <div className="flex items-center gap-2">
           <Link
             href={`/meetings/${meeting.id}/print`}

@@ -15,8 +15,29 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "Sacrament Meetings Manager",
-  description: "Track and print weekly church program agendas.",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
+  ),
+  title: {
+    default: 'Sacrament Meeting Planner',
+    template: '%s | Sacrament Meeting Planner',
+  },
+  description:
+    'Digital ward sacrament meeting bulletin and agenda planner for viewing weekly programs, hymns, speakers, and ward business.',
+  openGraph: {
+    title: 'Sacrament Meeting Planner',
+    description:
+      'View weekly sacrament meeting programs, hymns, speakers, and announcements.',
+    type: 'website',
+    images: [
+      {
+        url: '/hero-church.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Sacrament Meeting Planner church building.',
+      },
+    ],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
