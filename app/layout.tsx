@@ -3,6 +3,7 @@ import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
+import { layoutStyles } from "@/lib/styles/layout";
 
 const inter = Inter({
   variable: "--font-sans", //Creates a CSS variable name
@@ -44,11 +45,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${playfair.variable} h-full antialiased`}
+      className={`${inter.variable} ${playfair.variable} ${layoutStyles.html}`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className={layoutStyles.body}>
         <Header />
-        <main className="flex-1 flex flex-col">
+        <main className={layoutStyles.main}>
           {children}
         </main>
         <Footer />
