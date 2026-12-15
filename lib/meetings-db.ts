@@ -45,35 +45,35 @@ export async function createMeetingInDb(data: MeetingInput): Promise<void> {
   await connection();
   await sql`
     INSERT INTO meetings (
-    "userId",  
+    user_id,  
     date,
-      "meetingType",
+      meeting_type,
       presiding,
       conducting,
       announcements,
-      "openingHymn",
-      "openingPrayer",
-      "wardBusiness",
-      "stakeBusiness",
-      "sacramentHymn",
+      opening_hymn,
+      opening_prayer,
+      ward_business,
+      stake_business,
+      sacrament_hymn,
       speakers,
-      "closingHymn",
-      "closingPrayer"
+      closing_hymn,
+      closing_prayer
     ) VALUES (
-      ${data.userId},
+      ${data.user_id},
       ${data.date},
-      ${data.meetingType},
+      ${data.meeting_type},
       ${data.presiding},
       ${data.conducting},
       ${data.announcements as unknown as string},
-      ${JSON.stringify(data.openingHymn)},
-      ${data.openingPrayer},
-      ${JSON.stringify(data.wardBusiness)},
-      ${data.stakeBusiness},
-      ${JSON.stringify(data.sacramentHymn)},
+      ${JSON.stringify(data.opening_hymn)},
+      ${data.opening_prayer},
+      ${JSON.stringify(data.ward_business)},
+      ${data.stake_business},
+      ${JSON.stringify(data.sacrament_hymn)},
       ${JSON.stringify(data.speakers)},
-      ${JSON.stringify(data.closingHymn)},
-      ${data.closingPrayer}
+      ${JSON.stringify(data.closing_hymn)},
+      ${data.closing_prayer}
     )
   `;
 }
@@ -85,18 +85,18 @@ export async function updateMeetingInDb(id: number, data: MeetingInput): Promise
     UPDATE meetings
     SET
       date = ${data.date},
-      "meetingType" = ${data.meetingType},
+      meeting_type = ${data.meeting_type},
       presiding = ${data.presiding},
       conducting = ${data.conducting},
       announcements = ${data.announcements as unknown as string},
-      "openingHymn" = ${JSON.stringify(data.openingHymn)},
-      "openingPrayer" = ${data.openingPrayer},
-      "wardBusiness" = ${JSON.stringify(data.wardBusiness)},
-      "stakeBusiness" = ${data.stakeBusiness},
-      "sacramentHymn" = ${JSON.stringify(data.sacramentHymn)},
+      opening_hymn = ${JSON.stringify(data.opening_hymn)},
+      opening_prayer = ${data.opening_prayer},
+      ward_business = ${JSON.stringify(data.ward_business)},
+      stake_business = ${data.stake_business},
+      sacrament_hymn = ${JSON.stringify(data.sacrament_hymn)},
       speakers = ${JSON.stringify(data.speakers)},
-      "closingHymn" = ${JSON.stringify(data.closingHymn)},
-      "closingPrayer" = ${data.closingPrayer}
+      closing_hymn = ${JSON.stringify(data.closing_hymn)},
+      closing_prayer = ${data.closing_prayer}
     WHERE id = ${id}
   `;
 }
@@ -113,7 +113,7 @@ export async function deleteMeetingFromDb(id: number): Promise<void> {
 export async function getUserByUsername(username: string): Promise<User | undefined>{
   try{
     const data = await sql<User>`
-    SELECT id, name, username, "passwordHash", "wardName", "createdAt"
+    SELECT id, name, username, password_hash, ward_name, role, created_at, must_change_password
     FROM users
     WHERE username = ${username}
     `;

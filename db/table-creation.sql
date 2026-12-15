@@ -1,39 +1,37 @@
--- Creates the users table
-CREATE TABLE IF NOT EXISTS users (
-  id SERIAL PRIMARY KEY,
+-- 1. Wipe existing tables and start fresh
+DROP TABLE IF EXISTS meetings CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+
+-- 2. Create users table with UUID primary key
+CREATE TABLE users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   username TEXT NOT NULL UNIQUE,
-  "passwordHash" TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
   name TEXT,
-  "wardName" TEXT,
-  "createdAt" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+  ward_name TEXT,
+  role TEXT NOT NULL DEFAULT 'bishopric' CHECK (role IN ('admin', 'bishopric')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Links sacrament_meetings to the user who created them
--- (Change sacrament_meetings to "sacramentMeetings" if your table uses camelCase)
-ALTER TABLE meetings
-ADD COLUMN IF NOT EXISTS "userId" INTEGER REFERENCES users(id) ON DELETE CASCADE;
+-- 3. Create meetings table referencing users(id) as UUID
+CREATE TABLE meetings (
+  id SERIAL PRIMARY KEY,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  date DATE NOT NULL,
+  meeting_type TEXT NOT NULL DEFAULT 'regular',
+  presiding TEXT NOT NULL,
+  conducting TEXT NOT NULL,
+  announcements JSONB NOT NULL DEFAULT '[]'::jsonb,
+  opening_hymn JSONB NOT NULL,
+  opening_prayer TEXT NOT NULL,
+  ward_business JSONB NOT NULL DEFAULT '[]'::jsonb,
+  stake_business BOOLEAN NOT NULL DEFAULT FALSE,
+  sacrament_hymn JSONB NOT NULL,
+  speakers JSONB NOT NULL DEFAULT '[]'::jsonb,
+  closing_hymn JSONB NOT NULL,
+  closing_prayer TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 
--- 1. Insert a default user (will receive id = 1 if the table is empty)
--- Note: Replace the placeholder hash once your register/hash helper is built, or update it later
-INSERT INTO users (username, "passwordHash", name, "wardName")
-VALUES (
-  'clerk',
-  '$2a$10$placeholderHashThatWillBeReplacedLater123456789012345',
-  'Ward Clerk',
-  '1st Ward'
-)
-ON CONFLICT (username) DO NOTHING;
-
--- 3. Assign all existing meetings to your default user
-UPDATE meetings
-SET "userId" = (SELECT id FROM users WHERE username = 'clerk')
-WHERE "userId" IS NULL;
-
--- 4. Lock the column so all future meetings require a "userId"
-ALTER TABLE meetings
-ALTER COLUMN "userId" SET NOT NULL;
-
---pasword hashing update
-UPDATE users
-SET "passwordHash" = '$2b$10$L6LTP7vDRLiX1eTDc4bptunWtPpYrMSAI.4Lg.gn1dzmohpYytboK'
-WHERE username = 'clerk';
+--Alter tabl eto add new column for users
+ALTER TABLE users ADD COLUMN must_change_password BOOLEAN NOT NULL DEFAULT FALSE;

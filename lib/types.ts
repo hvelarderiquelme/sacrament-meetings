@@ -1,3 +1,4 @@
+/*types*/
 export type MeetingType = "testimony" | "regular" | "stake" | "general" | "special";
 
 export interface Hymn {
@@ -20,28 +21,31 @@ export interface BusinessItem {
 
 export interface SacramentMeeting {
   id: number;
-  userId: number; //Links to users.id
+  user_id: string; //Links to users.id(UUID)
   date: string; // Note: @vercel/postgres returns DATE columns as JS Date objects or ISO strings depending on config
-  meetingType: MeetingType;
+  meeting_type: MeetingType;
   presiding: string;
   conducting: string;
   announcements: string[];
-  openingHymn: Hymn;
-  openingPrayer: string;
-  wardBusiness: BusinessItem[];
-  stakeBusiness: boolean;
-  sacramentHymn: Hymn;
+  opening_hymn: Hymn;
+  opening_prayer: string;
+  ward_business: BusinessItem[];
+  stake_business: boolean;
+  sacrament_hymn: Hymn;
   speakers: Speaker[];
-  closingHymn: Hymn;
-  closingPrayer: string;
+  closing_hymn: Hymn;
+  closing_prayer: string;
 }
 
-//users interface
-export interface User{
-  id: number;
+export type UserRole = 'admin' | 'bishopric';
+
+export interface User {
+  id: string;
   username: string;
-  passwordHash: string;
+  password_hash: string;
   name: string | null;
-  wardName: string | null;
-  createdAt: Date
+  ward_name: string | null;
+  role: UserRole;
+  created_at: Date;
+  must_change_password: boolean;
 }
