@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { auth } from '@/auth';
-import { logout } from '@/lib/actions';
+import { logout } from '@/lib/actions/auth';
 import { Suspense } from 'react';
 import { connection } from 'next/server';
 
