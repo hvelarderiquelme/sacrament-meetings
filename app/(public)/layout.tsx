@@ -8,7 +8,7 @@
 */
 import SideNavigationBar, { NavItem } from '@/components/side-navigation-bar';
 import { Suspense } from 'react';
- import { auth } from '@/auth';
+import { auth } from '@/auth';
 
  // Define your current project's navigation items configuration
   const workspaceLinks: NavItem[] = [
