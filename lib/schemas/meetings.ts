@@ -7,7 +7,7 @@
  */
 
 import { z } from "zod";
-import type { Speaker, BusinessItem } from "@/lib/types";
+import type { Speaker, BusinessItem } from "@/types/meetings";
 
 export type State = {
   errors?: {

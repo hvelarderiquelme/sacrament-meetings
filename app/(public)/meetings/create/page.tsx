@@ -2,7 +2,8 @@
 
 import { useState, useActionState } from "react";
 import Link from "next/link";
-import { createMeeting, State } from "@/lib/actions";
+import { createMeeting } from "@/lib/actions/meetings";
+import { State } from "@/lib/schemas/meetings";
 
 function FieldError({ id, errors }: { id: string; errors?: string[] }) {
   return (

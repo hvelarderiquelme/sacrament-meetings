@@ -1,6 +1,6 @@
 /**
  * Validation schemas, form state types, and raw FormData parsing helpers
- * for Sacrament Meeting creation and update forms.
+ * Admin user creation and management forms.
  *
  * NOTE: Keep this module free of `"use server"` so synchronous helpers
  * and Zod schema objects can be safely imported by Server Actions and forms.
@@ -43,13 +43,13 @@ export const userSchema = z.object({
     role: z.literal("bishopric"),
 });
 
-export function parseRawBishopricMemberFormData(formData: FormData) {
+export function parseRawUserFormData(formData: FormData) {
     return {
         username: formData.get("username") as string,
         password: formData.get("password") as string,
         name: formData.get("name") as string,
         ward_name: formData.get("ward_name") as string,
-        role: "bishopric" as const,
+        role: formData.get("role") as string,
     };
 }
 

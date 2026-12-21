@@ -1,4 +1,4 @@
-/**
+/** admin.ts
  * Server Actions for Admin user management (creating and deleting bishopric accounts).
  * Enforces strict admin-only authorization and bcrypt password hashing.
  */
@@ -7,10 +7,10 @@
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
-import { createBishopricMemberInDb, deleteBishopricMemberInDb } from "@/lib/admin-db";
-import { userSchema, AdminUserState, parseRawBishopricMemberFormData } from "@/lib/schemas/admin";
+import { createUserInDb, deleteUserInDb } from "@/lib/admin-db";
+import { userSchema, AdminUserState, parseRawUserFormData } from "@/lib/schemas/admin";
 
-export async function createBishopricMember( 
+export async function createUser( 
     prevState: AdminUserState, 
     formData: FormData
 ): Promise<AdminUserState> {
@@ -22,7 +22,7 @@ export async function createBishopricMember(
     };
     }
 
-    const rawData = parseRawBishopricMemberFormData(formData);
+    const rawData = parseRawUserFormData(formData);
     const validateFields = userSchema.safeParse(rawData);
 
     if(!validateFields.success){
@@ -32,16 +32,16 @@ export async function createBishopricMember(
         }
     }
 
-    const inputData = validateFields.data;
+    const UserData = validateFields.data;
 
     try {
-        const hashedPassword = await bcrypt.hash(inputData.password, 12);
-        await createBishopricMemberInDb({
-            username: inputData.username,
+        const hashedPassword = await bcrypt.hash(UserData.password, 12);
+        await createUserInDb({
+            username: UserData.username,
             password_hash: hashedPassword,
-            name: inputData.name,
-            ward_name: inputData.ward_name,
-            role: inputData.role,
+            name: UserData.name,
+            ward_name: UserData.ward_name,
+            role: UserData.role
         });
     } catch (error) {
         console.error("Error creating bishopric member:", error);
@@ -53,7 +53,7 @@ export async function createBishopricMember(
     ) {
       return {
         errors: {
-          username: [`Username "${inputData.username}" is already taken.`],
+          username: [`Username "${UserData.username}" is already taken.`],
         },
         message: "Duplicate username. Please choose a different username.",
       };
@@ -66,11 +66,11 @@ export async function createBishopricMember(
     revalidatePath("/admin");
     return {
         success: true,
-        message: `Account for ${inputData.name} created successfully.`,
+        message: `Account for ${UserData.name} created successfully.`,
   };
 }
 
-export async function deleteBishopricMember(id: string): Promise<void> {
+export async function deleteUser(id: string): Promise<void> {
   const session = await auth();
   if (!session?.user?.id || session.user.role !== "admin") {
     throw new Error("Unauthorized: Only an admin can delete a bishopric member.");
@@ -81,7 +81,7 @@ export async function deleteBishopricMember(id: string): Promise<void> {
   }
 
   try {
-    await deleteBishopricMemberInDb(id);
+    await deleteUserInDb(id);
   } catch (error) {
     console.error(`Error deleting bishopric member ${id}:`, error);
     throw new Error("Database Error: Failed to delete bishopric member.");

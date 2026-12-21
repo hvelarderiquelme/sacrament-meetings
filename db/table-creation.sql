@@ -33,5 +33,5 @@ CREATE TABLE meetings (
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
---Alter tabl eto add new column for users
+--Alter table to add new column for users
 ALTER TABLE users ADD COLUMN must_change_password BOOLEAN NOT NULL DEFAULT FALSE;

@@ -4,7 +4,7 @@ import Credentials from 'next-auth/providers/credentials';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import { authConfig } from './auth.config';
-import { getUserByUsername } from '@/lib/meetings-db';
+import { getUserByUsername } from '@/lib/users-db';
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
